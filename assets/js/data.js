@@ -20,7 +20,7 @@ const DATA = {
   about: [
     { title: "Automation-minded", text: "Passionate about data-driven decisions and process automation — optimizing dataflows and reporting with scripting and analytical tools." },
     { title: "Stakeholder-focused", text: "Comfortable working with clients and stakeholders, managing upward communication and handling ad-hoc data requests." },
-    { title: "Works anywhere", text: "Experienced in on-site, remote and hybrid teams across Indonesia and Taiwan." }
+    { title: "Flexible", text: "Experienced in on-site, remote and hybrid teams across Indonesia and Taiwan." }
   ],
 
   skills: [
