@@ -70,8 +70,7 @@
       display: grid; place-items: center;
       font-size: 72px; font-weight: 700; color: var(--accent);
     }
-    /* Always fills the circle from the center, at any resolution */
-    .photo img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center; }
+    .photo img { width: 100%; height: 100%; object-fit: cover; }
     .eyebrow {
       display: inline-block; font-size: 14px; font-weight: 600;
       letter-spacing: 0.08em; text-transform: uppercase;
@@ -198,8 +197,8 @@ const DATA = {
   name: "Donovan Abednego",
   role: "Data Analyst · Automation · Python & SQL",
   tagline: "I turn messy data into clear reports and automated workflows. Currently a graduate student and research assistant at National Taiwan Normal University in Taipei.",
-  photo: "foto.jpg",          // square photo (any size: 480x480, 1000x1000, ...) in the same folder
-  resume: "resume.pdf",       // put your resume PDF in the same folder
+  photo: "assets/me.png",          // put your photo in the same folder
+  resume: "assets/Donovan Abednego_CV.pdf",       // put your resume PDF in the same folder
   photoCredit: "Photo by 蘇保樹",
   links: {
     linkedin: "https://linkedin.com/in/dabednego",
@@ -405,13 +404,44 @@ const DATA = {
   }
 
   // Hero
+  function trimImage(im) {
+    try {
+      const c = document.createElement("canvas");
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(im, 0, 0);
+      const d = ctx.getImageData(0, 0, c.width, c.height).data;
+      const bg = [d[0], d[1], d[2], d[3]];
+      const isBg = i => d[i + 3] < 16 ||
+        (bg[3] > 240 && Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) + Math.abs(d[i + 2] - bg[2]) < 30);
+      let top = c.height, left = c.width, right = -1, bottom = -1;
+      for (let y = 0; y < c.height; y++)
+        for (let x = 0; x < c.width; x++)
+          if (!isBg((y * c.width + x) * 4)) {
+            if (x < left) left = x; if (x > right) right = x;
+            if (y < top) top = y; if (y > bottom) bottom = y;
+          }
+      if (right < 0) return im;
+      const w = right - left + 1, h = bottom - top + 1, s = Math.max(w, h);
+      const out = document.createElement("canvas");
+      out.width = s; out.height = s;
+      out.getContext("2d").drawImage(c, -left + (s - w) / 2, -top + (s - h) / 2);
+      const res = new Image();
+      res.alt = im.alt;
+      res.src = out.toDataURL("image/png");
+      return res;
+    } catch (e) {
+      return im;   // e.g. page opened by double-click from disk: show the photo as-is
+    }
+  }
+
   $("name").textContent = DATA.name;
   $("role").textContent = DATA.role;
   $("tagline").textContent = DATA.tagline;
   const initials = DATA.name.split(" ").map(w => w[0]).join("").slice(0, 2);
   const img = new Image();
   img.alt = DATA.name;
-  img.onload = () => { $("photo").innerHTML = ""; $("photo").appendChild(img); };
+  img.onload = () => { $("photo").innerHTML = ""; $("photo").appendChild(trimImage(img)); };
   $("photo").textContent = initials;          // shown until/unless the photo loads
   img.src = DATA.photo;
   $("hero-actions").innerHTML = buttons(true);
